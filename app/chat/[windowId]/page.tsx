@@ -65,22 +65,15 @@ export default function ChatPage() {
         if (done) break;
 
         const chunk = decoder.decode(value);
-        // Parse SSE data
-        const lines = chunk.split("\n");
-        for (const line of lines) {
-          if (line.startsWith("0:")) {
-            // Text chunk format from Vercel AI SDK
-            const text = JSON.parse(line.slice(2));
-            setMessages((prev) => {
-              const updated = [...prev];
-              const last = updated[updated.length - 1];
-              if (last.role === "assistant") {
-                last.content += text;
-              }
-              return updated;
-            });
+        // Plain text stream from toTextStreamResponse()
+        setMessages((prev) => {
+          const updated = [...prev];
+          const last = updated[updated.length - 1];
+          if (last.role === "assistant") {
+            last.content += chunk;
           }
-        }
+          return updated;
+        });
       }
     } catch (error) {
       console.error("Error sending message:", error);
